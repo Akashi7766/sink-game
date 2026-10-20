@@ -47,6 +47,13 @@
   #start h1 span { color:var(--coral); }
   #start p { font-weight:500; margin:10px 0; }
   #start .fine { font-size:12px; opacity:.6; }
+  #start .fine a, #credits a { color:inherit; }
+  #credits { top:50%; transform:translate(-50%,-50%); z-index:12; max-height:86vh; display:flex; flex-direction:column; }
+  #credits.hidden { display:none; }
+  #credits h2 { margin:0 0 6px; }
+  #credits .fine { font-size:12px; opacity:.7; margin:0 0 8px; }
+  #creditList { text-align:left; font-size:12px; overflow:auto; margin:0; padding:0 0 0 18px; flex:1; }
+  #creditList li { margin:2px 0; }
   .hidden { opacity:0; pointer-events:none; }
 </style>
 </head>
@@ -86,9 +93,18 @@
   <p class="fine">It gets harder fast — by a score of 10 the depths are within a few percent. Press <b>F</b> or ⏩ for 2× / 4× speed.</p>
   <button class="btn" id="play">Dive in 🤿</button>
   <p class="fine">Real physics: each object falls at its terminal velocity in seawater, from its weight, density and shape. Floating things are judged by how deep they dip. Every result shows the real weight and density used.</p>
+  <p class="fine">Unofficial, non-commercial fan project. Pokémon artwork © Nintendo / Creatures Inc. / GAME FREAK, loaded from <a href="https://pokeapi.co" target="_blank" rel="noopener">PokéAPI</a> and not stored here; other names are trademarks of their owners. Photos from Wikimedia Commons — <a href="#" id="showCredits">credits &amp; licences</a>.</p>
+</div>
+
+<div id="credits" class="card hidden">
+  <h2>Credits</h2>
+  <p class="fine">Pokémon artwork © Nintendo / Creatures Inc. / GAME FREAK, served by PokéAPI (pokeapi.co). This is an unofficial fan project and is not affiliated with or endorsed by them. Photos are from Wikimedia Commons under the licences listed; tap a photo name to see the original file.</p>
+  <ul id="creditList"></ul>
+  <button class="btn" id="closeCredits">Close</button>
 </div>
 
 <script src="items.js"></script>
+<script src="images.js"></script>
 <script>
 'use strict';
 // ================= DATA (items + sinking physics: items.js) =================
@@ -133,6 +149,41 @@ function waterColor(d) {
 }
 
 // Emoji sprite cache: tint (luminance-preserving), lighten/darken, white sticker outline.
+// ---- real images: free Wikimedia photos (round stickers) + Pokémon artwork hotlinked from PokéAPI.
+// Nothing is stored in this repo; if an image can't load, the emoji is used instead.
+const POKE_ART = id => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+const IMG = new Map();
+const imageUrl = b => b.poke ? (POKE_ID[b.name] ? POKE_ART(POKE_ID[b.name]) : null) : (IMAGES[b.name] ? IMAGES[b.name].u : null);
+function loadImage(b) {
+  const url = imageUrl(b);
+  if (!url || IMG.has(b.name)) return;
+  const rec = { ready: false }; IMG.set(b.name, rec);
+  const im = new Image(); im.crossOrigin = 'anonymous';
+  im.onload = () => { rec.spr = b.poke ? stickerCut(im) : stickerRound(im); rec.ready = true; };
+  im.src = url;
+}
+const Z = 156; // sprite canvas size, matches the emoji sprites
+function stickerRound(im) { // photo cropped into a circle with a white border
+  const c = newCanvas(Z), g = c.getContext('2d'), r = Z / 2 - 8, k = Math.max(2 * r / im.width, 2 * r / im.height);
+  g.save(); g.beginPath(); g.arc(Z / 2, Z / 2, r, 0, TAU); g.clip();
+  g.drawImage(im, Z / 2 - im.width * k / 2, Z / 2 - im.height * k / 2, im.width * k, im.height * k); g.restore();
+  g.lineWidth = 7; g.strokeStyle = '#fff'; g.beginPath(); g.arc(Z / 2, Z / 2, r, 0, TAU); g.stroke();
+  g.lineWidth = 2.5; g.strokeStyle = '#12355b'; g.beginPath(); g.arc(Z / 2, Z / 2, r + 4, 0, TAU); g.stroke();
+  return c;
+}
+function stickerCut(im) { // transparent artwork with a white sticker outline
+  const c = newCanvas(Z), k = Math.min(128 / im.width, 128 / im.height);
+  c.getContext('2d').drawImage(im, (Z - im.width * k) / 2, (Z - im.height * k) / 2, im.width * k, im.height * k);
+  return outlined(c);
+}
+function outlined(c) {
+  const out = newCanvas(c.width), og = out.getContext('2d');
+  for (let i = 0; i < 16; i++) og.drawImage(c, Math.cos(i / 16 * TAU) * 7, Math.sin(i / 16 * TAU) * 7);
+  og.globalCompositeOperation = 'source-in'; og.fillStyle = '#fff'; og.fillRect(0, 0, c.width, c.height);
+  og.globalCompositeOperation = 'source-over'; og.drawImage(c, 0, 0);
+  return out;
+}
+const objSprite = b => { const r = IMG.get(b.name); return r && r.ready ? r.spr : sprite(b.e, { c: b.c, outline: 1 }); };
 const SPR = new Map();
 function sprite(e, o = {}) {
   const key = e + '|' + (o.c || '') + '|' + (o.l || 0) + '|' + (o.outline ? 1 : 0);
@@ -245,6 +296,7 @@ const isFloater = o => o.it.floats;
 
 function newRound() {
   const pair = newPair();
+  pair.forEach(it => loadImage(it.base));
   objs = pair.map((it, i) => ({ it, xf: i ? .73 : .27, y: hangY(), vy: 0, st: 'hang', target: S(it.depth), ph: Math.random() * 9, tw: 0, alpha: 1 }));
   chosen = -1; resT = 0; lowerT = 0; snapT = 0; simP = simT = 0; state = 'choose';
   [0, 1].forEach(i => { const b = $('pick' + i); b.innerHTML = `<kbd>${i + 1}</kbd>` + objs[i].it.name; b.classList.remove('chosen'); });
@@ -427,7 +479,7 @@ function draw() {
     ctx.save(); ctx.globalAlpha = o.alpha; ctx.translate(x, y);
     const wob = o.st === 'water' ? Math.sin(t * 5 + o.ph) * .12 : o.st === 'hang' ? Math.sin(t * 1.3 + o.ph) * .05 : Math.sin(t + o.ph) * .05;
     ctx.rotate(wob);
-    ctx.drawImage(sprite(o.it.base.e, { c: o.it.base.c, outline: 1 }), -s / 2, -s / 2, s, s);
+    ctx.drawImage(objSprite(o.it.base), -s / 2, -s / 2, s, s);
     ctx.restore();
   }
   // --- darkness with a diver's lamp around the camera and each object
@@ -621,6 +673,14 @@ function frame(now) {
 $('pick0').onclick = () => choose(0);
 $('pick1').onclick = () => choose(1);
 $('rBtn').onclick = next;
+const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+$('showCredits').onclick = e => {
+  e.preventDefault();
+  if (!$('creditList').children.length) $('creditList').innerHTML = Object.entries(IMAGES).map(([n, v]) =>
+    `<li><b>${esc(n)}</b> — <a href="${esc(v.p)}" target="_blank" rel="noopener">photo</a> by ${esc(v.a)}, ${esc(v.l)}</li>`).join('');
+  $('credits').classList.remove('hidden');
+};
+$('closeCredits').onclick = () => $('credits').classList.add('hidden');
 $('play').onclick = () => { $('start').classList.add('hidden'); state = 'choose'; lowerT = 1; };
 addEventListener('keydown', e => {
   if (e.key === 'f' || e.key === 'F') cycleSpeed();
