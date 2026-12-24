@@ -23,15 +23,15 @@ assert(R['The Titanic'].v > 5 && R['The Titanic'].v < 16, 'Titanic: ' + R['The T
 
 // 3) real-world outcomes
 for (const n of ['Apple', 'Basketball', 'Ice Cube', 'Rubber Duck', 'Cruise Ship', 'Barrel of Oil', 'Log', 'Stick of Butter', 'Watermelon',
-  'Dog', 'Elephant', 'Polar Bear', 'Brachiosaurus', 'Santa Claus', 'Baymax', 'Pikachu', 'Snorlax', 'Gastly', 'Pidgey', 'Wailord'])
+  'Dog', 'Elephant', 'Polar Bear', 'Brachiosaurus', 'Santa Claus', 'Baymax'])
   assert(R[n].floats, n + ' should float');
 for (const n of ['Potato', 'Egg', 'Smartphone', 'Ship Anchor', 'Gold Bar', 'Car', '16 lb Bowling Ball', 'Brick', 'Hippo', 'Great White Shark',
-  'Mjölnir', 'Cosmoem', 'Geodude', 'Golem', 'Onix', 'Magnemite', 'Machamp', 'Cloyster', 'Sonic the Hedgehog'])
+  'Mjölnir', 'Sonic the Hedgehog'])
   assert(!R[n].floats, n + ' should sink');
 const deeper = (a, b) => assert(R[a].depth > R[b].depth, `${a} (${fmt(R[a].depth)}) should beat ${b} (${fmt(R[b].depth)})`);
 deeper('Ship Anchor', 'Smartphone'); deeper('Gold Bar', 'Gold Coin'); deeper('Boulder', 'Pebble'); deeper('Cannonball', 'Glass Marble');
 deeper('16 lb Bowling Ball', 'T-Shirt'); deeper('Curling Stone', 'Brick'); deeper('Pebble', 'Dollar Bill'); deeper('Rock', 'Stop Sign');
-deeper('Golem', 'Geodude'); deeper('Steel Ball Bearing', 'Copper Penny');
+deeper('Steel Ball Bearing', 'Copper Penny');
 // floaters: bigger, denser ones ride lower
 assert(R['Cruise Ship'].depth > R['Speedboat'].depth && R['Elephant'].depth > R['Dog'].depth, 'drafts');
 for (const r of Object.values(R)) if (!r.floats && r.base.m < 1000 && r.rho < 100000) assert(r.v > .005 && r.v < 8, `${r.name}: ${r.v.toFixed(2)} m/s`);

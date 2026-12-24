@@ -10,7 +10,7 @@
 <style>
   :root { --ink:#12355b; --coral:#ff6b6b; --sun:#ffd43b; --good:#2fb85b; --bad:#ef4b4b; }
   * { box-sizing:border-box; }
-  html,body { margin:0; height:100%; overflow:hidden; background:#5cc8f5; font-family:Fredoka,"Segoe UI",system-ui,sans-serif; color:var(--ink); user-select:none; -webkit-user-select:none; }
+  html,body { margin:0; background:#5cc8f5; font-family:Fredoka,"Segoe UI",system-ui,sans-serif; color:var(--ink); user-select:none; -webkit-user-select:none; }
   canvas { display:block; position:fixed; inset:0; }
   .pill { background:#fff; border:3px solid var(--ink); border-radius:999px; box-shadow:0 4px 0 var(--ink); font-weight:700; }
   #hud { position:fixed; top:12px; left:12px; right:12px; display:flex; justify-content:space-between; align-items:center; pointer-events:none; z-index:5; gap:8px; }
@@ -56,6 +56,13 @@
   #creditList { text-align:left; font-size:12px; overflow:auto; margin:0; padding:0 0 0 18px; flex:1; }
   #creditList li { margin:2px 0; }
   .hidden { opacity:0; pointer-events:none; }
+  /* the text under the game: scrolls up over the fixed game (its layers go up to 12) */
+  #more { position:relative; z-index:13; margin-top:100vh; padding:28px 22px 48px; background:#eaf7fd; border-top:4px solid var(--ink); font-size:17px; font-weight:500; line-height:1.6; user-select:text; -webkit-user-select:text; }
+  #more > * { max-width:680px; margin-left:auto; margin-right:auto; }
+  #more h2 { font-size:24px; margin-top:1.1em; margin-bottom:.3em; }
+  #more li { margin:.35em 0; }
+  #more a { color:#0b5c8a; }
+  @media (prefers-reduced-motion:no-preference) { html { scroll-behavior:smooth; } }
 </style>
 </head>
 <body>
@@ -94,15 +101,43 @@
   <p class="fine">It gets harder fast — by a score of 10 the depths are within a few percent. Press <b>F</b> or ⏩ for 2× / 4× speed.</p>
   <button class="btn" id="play">Dive in 🤿</button>
   <p class="fine">Real physics: each object falls at its terminal velocity in seawater, from its weight, density and shape. Floating things are judged by how deep they dip. Every result shows the real weight and density used.</p>
-  <p class="fine">Unofficial fan project. Pokémon artwork © Nintendo / Creatures Inc. / GAME FREAK, loaded from <a href="https://pokeapi.co" target="_blank" rel="noopener">PokéAPI</a> and not stored here; other names are trademarks of their owners. Photos from Wikimedia Commons — <a href="#" id="showCredits">credits &amp; licences</a>. <a href="about.html">About &amp; how to play</a> · <a href="/privacy.html">Privacy</a></p>
+  <p class="fine">Unofficial fan project; character names are trademarks of their owners. Photos from Wikimedia Commons — <a href="#" id="showCredits">credits &amp; licences</a>. <a href="#more">How to play</a> · <a href="/privacy.html">Privacy</a></p>
 </div>
 
 <div id="credits" class="card hidden">
   <h2>Credits</h2>
-  <p class="fine">Pokémon artwork © Nintendo / Creatures Inc. / GAME FREAK, served by PokéAPI (pokeapi.co). This is an unofficial fan project and is not affiliated with or endorsed by them. Photos are from Wikimedia Commons under the licences listed; tap a photo name to see the original file.</p>
+  <p class="fine">This is an unofficial fan project; character names are trademarks of their owners. Photos are from Wikimedia Commons under the licences listed; tap a photo name to see the original file.</p>
   <ul id="creditList"></ul>
   <button class="btn" id="closeCredits">Close</button>
 </div>
+
+<main id="more">
+  <h2>How to play</h2>
+  <ol>
+    <li>Two objects hang over the Mariana Trench, the deepest place in the ocean.</li>
+    <li>Pick the one that sinks deeper in 30 minutes. Sometimes both of them float, and then the one that sits lower in the water wins.</li>
+    <li>Tap it, or press 1 or 2 on a keyboard. Press F to go two or four times faster.</li>
+    <li>A right guess scores a point. One wrong guess ends the game.</li>
+  </ol>
+  <p>It starts easy, with one object going at least twice as deep as the other. By a score of 10 the two depths are only 2 to 6 percent apart.</p>
+  <h2>How the depths are worked out</h2>
+  <p>The game uses each object's weight, size and shape. If it's lighter than the same amount of seawater, it floats. If it's heavier, it sinks, and soon settles at one steady speed, where the drag of the water balances its weight. Thirty minutes at that speed gives the depth. The bottom is 10,935 metres down, and almost nothing gets there in time: only four of the 551 objects do, and one of them is the Titanic.</p>
+  <h2>What you pass on the way down</h2>
+  <ul>
+    <li><b>Sunlight zone</b>, down to 200 m: enough light for plants to grow.</li>
+    <li><b>Twilight zone</b>, 200 to 1,000 m: the last bit of daylight fades out.</li>
+    <li><b>Midnight zone</b>, 1,000 to 4,000 m: no sunlight at all, and many animals make their own light.</li>
+    <li><b>Abyssal zone</b>, 4,000 to 6,000 m: near-freezing water over the deep sea floor.</li>
+    <li><b>Hadal zone</b>, below 6,000 m: only found in deep trenches like this one.</li>
+  </ul>
+  <h2>Tips</h2>
+  <ul>
+    <li>Heavy doesn't always mean fast. A wide, flat thing falls slowly even if it weighs a lot.</li>
+    <li>Metal and stone beat wood, plastic and cloth of the same size.</li>
+    <li>Most land animals float, thanks to the air in their lungs. The hippo is one that sinks.</li>
+  </ul>
+  <p><a href="about.html">More about the game</a> · <a href="/privacy.html">Privacy policy</a> · <a href="/">More of my projects</a></p>
+</main>
 
 <script src="items.js"></script>
 <script src="images.js"></script>
@@ -150,17 +185,16 @@ function waterColor(d) {
 }
 
 // Emoji sprite cache: tint (luminance-preserving), lighten/darken, white sticker outline.
-// ---- real images: free Wikimedia photos (round stickers) + Pokémon artwork hotlinked from PokéAPI.
+// ---- real images: free Wikimedia photos (round stickers).
 // Nothing is stored in this repo; if an image can't load, the emoji is used instead.
-const POKE_ART = id => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
 const IMG = new Map();
-const imageUrl = b => b.poke ? (POKE_ID[b.name] ? POKE_ART(POKE_ID[b.name]) : null) : (IMAGES[b.name] ? IMAGES[b.name].u : null);
+const imageUrl = b => IMAGES[b.name] ? IMAGES[b.name].u : null;
 function loadImage(b) {
   const url = imageUrl(b);
   if (!url || IMG.has(b.name)) return;
   const rec = { ready: false }; IMG.set(b.name, rec);
   const im = new Image(); im.crossOrigin = 'anonymous';
-  im.onload = () => { rec.spr = b.poke ? stickerCut(im) : stickerRound(im); rec.ready = true; };
+  im.onload = () => { rec.spr = stickerRound(im); rec.ready = true; };
   im.src = url;
 }
 const Z = 156; // sprite canvas size, matches the emoji sprites
@@ -171,18 +205,6 @@ function stickerRound(im) { // photo cropped into a circle with a white border
   g.lineWidth = 7; g.strokeStyle = '#fff'; g.beginPath(); g.arc(Z / 2, Z / 2, r, 0, TAU); g.stroke();
   g.lineWidth = 2.5; g.strokeStyle = '#12355b'; g.beginPath(); g.arc(Z / 2, Z / 2, r + 4, 0, TAU); g.stroke();
   return c;
-}
-function stickerCut(im) { // transparent artwork with a white sticker outline
-  const c = newCanvas(Z), k = Math.min(128 / im.width, 128 / im.height);
-  c.getContext('2d').drawImage(im, (Z - im.width * k) / 2, (Z - im.height * k) / 2, im.width * k, im.height * k);
-  return outlined(c);
-}
-function outlined(c) {
-  const out = newCanvas(c.width), og = out.getContext('2d');
-  for (let i = 0; i < 16; i++) og.drawImage(c, Math.cos(i / 16 * TAU) * 7, Math.sin(i / 16 * TAU) * 7);
-  og.globalCompositeOperation = 'source-in'; og.fillStyle = '#fff'; og.fillRect(0, 0, c.width, c.height);
-  og.globalCompositeOperation = 'source-over'; og.drawImage(c, 0, 0);
-  return out;
 }
 const objSprite = b => { const r = IMG.get(b.name); return r && r.ready ? r.spr : sprite(b.e, { c: b.c, outline: 1 }); };
 const SPR = new Map();
@@ -218,9 +240,7 @@ function emojiOK(e) {
 const BASE = ITEMS.filter(b => emojiOK(b.e)).length > ITEMS.length / 2 ? ITEMS.filter(b => emojiOK(b.e)) : ITEMS; // detection unreliable → keep all
 
 // ================= PICKING (physics lives in items.js) =================
-// Pokémon are ~65% of the list; draw them a third of the time so everything else still shows up
-const POKES = BASE.filter(b => b.poke), OTHERS = BASE.filter(b => !b.poke);
-const makeItem = () => makeVariant(pick(Math.random() < .35 ? POKES : OTHERS));
+const makeItem = () => makeVariant(pick(BASE));
 // Difficulty: two sinkers must land within a depth window that tightens with score.
 // score 0 → ≥50% apart (easy) · 3 → 19–56% · 6 → 7–21% · 10 → 2–6% (really hard).
 function difficulty(sc) { const lo = Math.max(.02, .5 * Math.pow(.72, sc)); return { lo, hi: sc < 2 ? 1 : Math.min(1, lo * 3) }; }
@@ -264,7 +284,7 @@ const DK = document.createElement('canvas'), dg = DK.getContext('2d');
 let W, H, DPR;
 let FISH = [], DOTS = [], SNOW = [], BUBBLES = [], SPLASH = [], CLOUDS = [];
 function resize() {
-  DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+  DPR = Math.min(devicePixelRatio || 1, 2); W = document.documentElement.clientWidth; H = innerHeight;   // clientWidth: leave the scrollbar out
   for (const c of [cv, DK]) { c.width = W * DPR; c.height = H * DPR; }
   cv.style.width = W + 'px'; cv.style.height = H + 'px';
 }
@@ -684,6 +704,8 @@ $('showCredits').onclick = e => {
 $('closeCredits').onclick = () => $('credits').classList.add('hidden');
 $('play').onclick = () => { $('start').classList.add('hidden'); state = 'choose'; lowerT = 1; };
 addEventListener('keydown', e => {
+  if (scrollY > H / 2 || e.target.closest('#more')) return;                  // reading the text below, not playing
+  if (e.key === ' ' && e.target === document.body) e.preventDefault();       // no jump to it mid-dive
   if (e.key === 'f' || e.key === 'F') cycleSpeed();
   if (e.key === '1' || e.key === 'ArrowLeft') choose(0);
   if (e.key === '2' || e.key === 'ArrowRight') choose(1);
